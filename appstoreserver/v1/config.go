@@ -3,7 +3,6 @@ package appstoreserver
 import (
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"time"
 )
@@ -86,30 +85,7 @@ func (c *ClientConfig) Init() error {
 		}
 	}
 	if len(c.RootCertificates) == 0 {
-		for _, v := range []string{AppleRootCAURL, AppleRootCAG2URL, AppleRootCAG3URL} {
-			err := func() error {
-				resp, err := http.Get(v)
-				if err != nil {
-					return fmt.Errorf("failed to download %s: %w", v, err)
-				}
-				defer resp.Body.Close()
-
-				if resp.StatusCode != http.StatusOK {
-					return fmt.Errorf("failed to download %s: HTTP %d", v, resp.StatusCode)
-				}
-
-				certData, err := io.ReadAll(resp.Body)
-				if err != nil {
-					return fmt.Errorf("failed to read certificate data from %s: %w", v, err)
-				}
-
-				c.RootCertificates = append(c.RootCertificates, certData)
-				return nil
-			}()
-			if err != nil {
-				return err
-			}
-		}
+		c.RootCertificates = defaultRootCertificates()
 	}
 	if c.Environment == "" {
 		c.Environment = EnvironmentSandbox
